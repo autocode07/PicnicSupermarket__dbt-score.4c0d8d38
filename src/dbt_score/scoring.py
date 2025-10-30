@@ -46,9 +46,6 @@ class Scorer:
             rule.severity == Severity.CRITICAL and isinstance(result, RuleViolation)
             for rule, result in model_results.items()
         ):
-            # If there's a CRITICAL violation, the score is 0
-            score = self.min_score
-        else:
             # Otherwise, the score is the weighted average (by severity) of the results
             score = (
                 sum(
@@ -63,6 +60,9 @@ class Scorer:
                 / (self.score_cardinality * len(model_results))
                 * self.max_score
             )
+        else:
+            # If there's a CRITICAL violation, the score is 0
+            score = self.min_score
 
         return Score(score, self._badge(score))
 
