@@ -55,13 +55,6 @@ class Evaluation:
 
         for model in self._manifest_loader.models:
             self.results[model] = {}
-            for rule in rules:
-                try:
-                    result: RuleViolation | None = rule.evaluate(model, **rule.config)
-                except Exception as e:
-                    self.results[model][rule.__class__] = e
-                else:
-                    self.results[model][rule.__class__] = result
 
             self.scores[model] = self._scorer.score_model(self.results[model])
             self._formatter.model_evaluated(
