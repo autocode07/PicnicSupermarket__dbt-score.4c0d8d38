@@ -135,6 +135,7 @@ class Config:
         """Load the config."""
         config_file = self.get_config_file(Path.cwd())
         if config_file:
+            self.config_file = config_file
             self._load_toml_file(str(config_file))
 
     def overload(self, values: dict[str, Any]) -> None:
