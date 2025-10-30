@@ -28,27 +28,6 @@ class HumanReadableFormatter(Formatter):
         """Return text in bold."""
         return f"\033[1m{text}\033[0m"
 
-    def model_evaluated(
-        self, model: Model, results: ModelResultsType, score: Score
-    ) -> None:
-        """Callback when a model has been evaluated."""
-        if score.value < self._config.fail_any_model_under:
-            self._failed_models.append((model, score))
-        print(
-            f"{score.badge} {self.bold(model.name)} (score: {round(score.value, 1)!s})"
-        )
-        for rule, result in results.items():
-            if result is None:
-                print(f"{self.indent}{self.label_ok} {rule.source()}")
-            elif isinstance(result, RuleViolation):
-                print(
-                    f"{self.indent}{self.label_warning} "
-                    f"({rule.severity.name.lower()}) {rule.source()}: {result.message}"
-                )
-            else:
-                print(f"{self.indent}{self.label_error} {rule.source()}: {result!s}")
-        print()
-
     def project_evaluated(self, score: Score) -> None:
         """Callback when a project has been evaluated."""
         print(f"Project score: {self.bold(str(round(score.value, 1)))} {score.badge}")
