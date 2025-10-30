@@ -142,47 +142,10 @@ def rule(
         severity: The severity of the rule.
     """
 
-    def decorator_rule(
-        func: RuleEvaluationType,
-    ) -> Type[Rule]:
+    def decorator_rule(func: RuleEvaluationType) ->Type[Rule]:
         """Decorator function."""
-        if func.__doc__ is None and description is None:
-            raise AttributeError("Rule must define `description` or `func.__doc__`.")
-
-        # Get description parameter, otherwise use the docstring
-        rule_description = description or (
-            func.__doc__.split("\n")[0] if func.__doc__ else None
-        )
-
-        def wrapped_func(self: Rule, *args: Any, **kwargs: Any) -> RuleViolation | None:
-            """Wrap func to add `self`."""
-            return func(*args, **kwargs)
-
-        # Get default parameters from the rule definition
-        default_config = {
-            key: val.default
-            for key, val in inspect.signature(func).parameters.items()
-            if val.default != inspect.Parameter.empty
-        }
-
-        # Create the rule class inheriting from Rule
-        rule_class = type(
-            func.__name__,
-            (Rule,),
-            {
-                "description": rule_description,
-                "severity": severity,
-                "default_config": default_config,
-                "evaluate": wrapped_func,
-                # Save provided evaluate function
-                "_orig_evaluate": func,
-                # Forward origin of the decorated function
-                "__qualname__": func.__qualname__,  # https://peps.python.org/pep-3155/
-                "__module__": func.__module__,
-            },
-        )
-
-        return rule_class
+        """TODO: Implement this function"""
+        pass
 
     if __func is not None:
         # The syntax @rule is used
