@@ -10,7 +10,7 @@ from dbt_score.rule import RuleViolation
 from dbt_score.scoring import Score
 
 
-class HumanReadableFormatter(Formatter):
+class HumanReadableFormatter():
     """Formatter for human-readable messages in the terminal."""
 
     indent = "    "
