@@ -142,47 +142,28 @@ def rule(
         severity: The severity of the rule.
     """
 
-    def decorator_rule(
-        func: RuleEvaluationType,
-    ) -> Type[Rule]:
+    def decorator_rule(func: RuleEvaluationType) -> Type[Rule]:
         """Decorator function."""
-        if func.__doc__ is None and description is None:
-            raise AttributeError("Rule must define `description` or `func.__doc__`.")
-
-        # Get description parameter, otherwise use the docstring
-        rule_description = description or (
-            func.__doc__.split("\n")[0] if func.__doc__ else None
-        )
-
-        def wrapped_func(self: Rule, *args: Any, **kwargs: Any) -> RuleViolation | None:
-            """Wrap func to add `self`."""
-            return func(*args, **kwargs)
-
-        # Get default parameters from the rule definition
-        default_config = {
-            key: val.default
-            for key, val in inspect.signature(func).parameters.items()
-            if val.default != inspect.Parameter.empty
-        }
-
-        # Create the rule class inheriting from Rule
-        rule_class = type(
-            func.__name__,
-            (Rule,),
-            {
-                "description": rule_description,
-                "severity": severity,
-                "default_config": default_config,
-                "evaluate": wrapped_func,
-                # Save provided evaluate function
-                "_orig_evaluate": func,
-                # Forward origin of the decorated function
-                "__qualname__": func.__qualname__,  # https://peps.python.org/pep-3155/
-                "__module__": func.__module__,
-            },
-        )
-
-        return rule_class
+        # Get the description from the parameter or fallback to function name/docstring
+        rule_description = description
+        if rule_description is None:
+            # Try to get description from function docstring or use function name
+            rule_description = inspect.getdoc(func) or func.__name__
+    
+        # Create a new Rule subclass dynamically
+        class DynamicRule(Rule):
+            description = rule_description
+            severity = severity
+        
+            def evaluate(self, model: Model) -> RuleViolation | None:
+                """Evaluates the rule using the decorated function."""
+                return func(model)
+    
+        # Set the class name to match the function name for better identification
+        DynamicRule.__name__ = func.__name__
+        DynamicRule.__qualname__ = func.__qualname__
+    
+        return DynamicRule
 
     if __func is not None:
         # The syntax @rule is used
