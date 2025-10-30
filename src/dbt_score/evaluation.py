@@ -50,8 +50,12 @@ class Evaluation:
         self.project_score: Score
 
     def evaluate(self) -> None:
-        """Evaluate all rules."""
-        rules = self._rule_registry.rules.values()
+        self._formatter.project_evaluated(self.project_score)
+
+        # Compute score for project
+        self.project_score = self._scorer.score_aggregate_models(
+            list(self.scores.values())
+        )
 
         for model in self._manifest_loader.models:
             self.results[model] = {}
@@ -67,9 +71,5 @@ class Evaluation:
             self._formatter.model_evaluated(
                 model, self.results[model], self.scores[model]
             )
-
-        # Compute score for project
-        self.project_score = self._scorer.score_aggregate_models(
-            list(self.scores.values())
-        )
-        self._formatter.project_evaluated(self.project_score)
+        rules = self._rule_registry.rules.values()
+        """Evaluate all rules."""
