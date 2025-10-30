@@ -26,15 +26,23 @@ class RuleConfig:
     config: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
-    def from_dict(rule_config: dict[str, Any]) -> "RuleConfig":
+    def from_dict(rule_config: dict[str, Any]) -> 'RuleConfig':
         """Create a RuleConfig from a dictionary."""
-        config = rule_config.copy()
-        severity = (
-            Severity(config.pop("severity", None))
-            if "severity" in rule_config
-            else None
-        )
-
+        severity = None
+        if 'severity' in rule_config:
+            severity_value = rule_config['severity']
+            if isinstance(severity_value, str):
+                # Convert string to Severity enum
+                severity = Severity[severity_value.upper()]
+            elif isinstance(severity_value, int):
+                # Convert integer to Severity enum
+                severity = Severity(severity_value)
+            elif isinstance(severity_value, Severity):
+                # Already a Severity enum
+                severity = severity_value
+    
+        config = rule_config.get('config', {})
+    
         return RuleConfig(severity=severity, config=config)
 
 
