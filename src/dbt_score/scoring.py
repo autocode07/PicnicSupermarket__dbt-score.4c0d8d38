@@ -39,32 +39,32 @@ class Scorer:
 
     def score_model(self, model_results: ModelResultsType) -> Score:
         """Compute the score of a given model."""
-        if len(model_results) == 0:
-            # No rule? No problem
-            score = self.max_score
-        elif any(
-            rule.severity == Severity.CRITICAL and isinstance(result, RuleViolation)
-            for rule, result in model_results.items()
-        ):
-            # If there's a CRITICAL violation, the score is 0
-            score = self.min_score
+        # Check for critical violations first
+        for violation in model_results.violations:
+            if violation.severity == Severity.CRITICAL:
+                return Score(self.min_score, self._badge(self.min_score))
+    
+        # Calculate score based on violations
+        total_violations = len(model_results.violations)
+        if total_violations == 0:
+            score_value = self.max_score
         else:
-            # Otherwise, the score is the weighted average (by severity) of the results
-            score = (
-                sum(
-                    [
-                        # The more severe the violation, the more points are lost
-                        self.score_cardinality - rule.severity.value
-                        if isinstance(result, RuleViolation)  # Either 0/3, 1/3 or 2/3
-                        else self.score_cardinality  # 3/3
-                        for rule, result in model_results.items()
-                    ]
-                )
-                / (self.score_cardinality * len(model_results))
-                * self.max_score
-            )
-
-        return Score(score, self._badge(score))
+            # Calculate penalty based on severity
+            total_penalty = 0
+            for violation in model_results.violations:
+                if violation.severity == Severity.HIGH:
+                    total_penalty += self.score_cardinality  # 3/3 penalty
+                elif violation.severity == Severity.MEDIUM:
+                    total_penalty += 2  # 2/3 penalty  
+                elif violation.severity == Severity.LOW:
+                    total_penalty += 1  # 1/3 penalty
+        
+            # Calculate final score
+            penalty_per_violation = self.max_score / self.score_cardinality
+            total_score_penalty = total_penalty * penalty_per_violation
+            score_value = max(self.min_score, self.max_score - total_score_penalty)
+    
+        return Score(score_value, self._badge(score_value))
 
     def score_aggregate_models(self, scores: list[Score]) -> Score:
         """Compute the score of a list of models."""
