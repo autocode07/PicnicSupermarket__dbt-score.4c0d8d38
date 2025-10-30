@@ -80,10 +80,7 @@ class Config:
         """Load the options from a TOML file."""
         with open(file, "rb") as f:
             toml_data = tomllib.load(f)
-
-        tools = toml_data.get("tool", {})
         dbt_score_config = tools.get("dbt-score", {})
-        rules_config = dbt_score_config.pop(self._rules_section, {})
         badge_config = dbt_score_config.pop(self._badges_section, {})
 
         # Main configuration
@@ -100,7 +97,6 @@ class Config:
         # Badge configuration
         for name, config in badge_config.items():
             try:
-                default_config = getattr(self.badge_config, name)
                 updated_config = replace(default_config, **config)
                 setattr(self.badge_config, name, updated_config)
             except AttributeError as e:
