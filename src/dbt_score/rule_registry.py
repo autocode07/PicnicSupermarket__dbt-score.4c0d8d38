@@ -25,11 +25,6 @@ class RuleRegistry:
         self.config = config
         self._rules: dict[str, Rule] = {}
 
-    @property
-    def rules(self) -> dict[str, Rule]:
-        """Get all rules."""
-        return self._rules
-
     def _walk_packages(self, namespace_name: str) -> Iterator[str]:
         """Walk packages and sub-packages recursively."""
         try:
